@@ -41,6 +41,7 @@
             const code = document.getElementById('studentCode').value.trim();
             const password = document.getElementById('password').value;
             if (await sha256(code + ":" + password) === OK_HASH) {
+                sessionStorage.setItem("portal_ok", "1");
                 window.location.href = "dashboard.html";
             } else {
                 document.getElementById('errorMsg').style.display = 'block';
