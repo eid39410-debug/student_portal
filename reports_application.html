@@ -19,7 +19,8 @@ h1,h2{text-align:center;color:#333}.sub{color:#666;text-align:center;margin-bott
 .logo{display:block;margin:0 auto 20px;max-width:160px;height:auto}</style>
 </head>
 <body>
-<div class="topbar"><span>الطالب: أحمد عيد - كود 202520018</span><button onclick="sessionStorage.removeItem('portal_ok');location.href='index.html'">تسجيل خروج</button></div>
+<div class="topbar"><span>كود الطالب: <b id="who"></b></span><button onclick="sessionStorage.removeItem('portal_ok');location.href='index.html'">تسجيل خروج</button></div>
 <div class="box"><h2>تطبيقات الحاسب في إعداد التقارير</h2><div class="item"><h3>المحاضرة 1: أساسيات معالجة النصوص</h3><p>شرح كيفية تنسيق وإعداد التقارير المهنية.</p></div><a href="dashboard.html" class="back">العودة للوحة التحكم</a></div>
+<script>document.getElementById("who").textContent=sessionStorage.getItem("portal_code")||"";</script>
 </body>
 </html>

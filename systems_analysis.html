@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تحليل وتصميم النظم - منصة الطلاب</title>
+<title>البنية التحتية - منصة الطلاب</title>
 <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🎓&lt;/text&gt;&lt;/svg&gt;">
 <script>if(sessionStorage.getItem("portal_ok")!=="1"){location.replace("index.html");}</script>
 <style>body{font-family:Tahoma,Geneva,Verdana,sans-serif;background:#f4f6f9;margin:0;padding:0}
@@ -19,7 +19,8 @@ h1,h2{text-align:center;color:#333}.sub{color:#666;text-align:center;margin-bott
 .logo{display:block;margin:0 auto 20px;max-width:160px;height:auto}</style>
 </head>
 <body>
-<div class="topbar"><span>الطالب: أحمد عيد - كود 202520018</span><button onclick="sessionStorage.removeItem('portal_ok');location.href='index.html'">تسجيل خروج</button></div>
-<div class="box"><img class="logo" src="hicmis.jpg" alt="شعار المعهد"><h2>تحليل وتصميم النظم</h2><div class="item"><h3>المحاضرة 1: دورة حياة تطوير النظم</h3><p>شرح مراحل تحليل وتصميم النظم المختلفة.</p></div><a href="dashboard.html" class="back">العودة للوحة التحكم</a></div>
+<div class="topbar"><span>كود الطالب: <b id="who"></b></span><button onclick="sessionStorage.removeItem('portal_ok');location.href='index.html'">تسجيل خروج</button></div>
+<div class="box"><h2>البنية التحتية</h2><div class="item"><h3>المحاضرة 1: مقدمة في شبكات الحاسب</h3><p>أساسيات البنية التحتية والشبكات.</p></div><a href="dashboard.html" class="back">العودة للوحة التحكم</a></div>
+<script>document.getElementById("who").textContent=sessionStorage.getItem("portal_code")||"";</script>
 </body>
 </html>

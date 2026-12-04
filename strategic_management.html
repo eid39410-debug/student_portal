@@ -19,7 +19,8 @@ h1,h2{text-align:center;color:#333}.sub{color:#666;text-align:center;margin-bott
 .logo{display:block;margin:0 auto 20px;max-width:160px;height:auto}</style>
 </head>
 <body>
-<div class="topbar"><span>الطالب: أحمد عيد - كود 202520018</span><button onclick="sessionStorage.removeItem('portal_ok');location.href='index.html'">تسجيل خروج</button></div>
+<div class="topbar"><span>كود الطالب: <b id="who"></b></span><button onclick="sessionStorage.removeItem('portal_ok');location.href='index.html'">تسجيل خروج</button></div>
 <div class="box"><h2>الإدارة الاستراتيجية</h2><div class="item"><h3>المحاضرة 1: مدخل للإدارة الاستراتيجية</h3><p>مفاهيم التخطيط الاستراتيجي وتحليل البيئة التنظيمية.</p></div><a href="dashboard.html" class="back">العودة للوحة التحكم</a></div>
+<script>document.getElementById("who").textContent=sessionStorage.getItem("portal_code")||"";</script>
 </body>
 </html>

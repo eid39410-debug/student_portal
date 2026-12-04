@@ -1,25 +1,57 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة التحكم - منصة الطلاب</title>
-<link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🎓&lt;/text&gt;&lt;/svg&gt;">
-<script>if(sessionStorage.getItem("portal_ok")!=="1"){location.replace("index.html");}</script>
-<style>body{font-family:Tahoma,Geneva,Verdana,sans-serif;background:#f4f6f9;margin:0;padding:0}
-.topbar{display:flex;justify-content:space-between;align-items:center;background:#343a40;color:#fff;padding:10px 20px}
-.topbar button{background:#dc3545;color:#fff;border:none;border-radius:4px;padding:8px 14px;cursor:pointer;font-size:1em}
-.box{max-width:800px;margin:30px auto;background:#fff;padding:30px;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,.1)}
-h1,h2{text-align:center;color:#333}.sub{color:#666;text-align:center;margin-bottom:30px}
-.item{border:1px solid #ddd;margin-bottom:15px;padding:15px;border-radius:6px}.item h3{margin-top:0;color:#5c67f2}
-.back{display:block;width:200px;margin:30px auto 0;padding:12px;background:#5c67f2;border-radius:4px;color:#fff;text-align:center;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
-.card{padding:20px;background:#007bff;color:#fff;border-radius:8px;text-align:center;text-decoration:none}.card:hover{background:#0056b3}
-.card h3{margin:0 0 10px}.card p{margin:0;font-size:.9em;opacity:.9}
-.logo{display:block;margin:0 auto 20px;max-width:160px;height:auto}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفحة دخول الطلاب</title>
+    <style>
+        body { font-family: Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; display: flex; flex-direction: column; justify-content: space-between; align-items: center; min-height: 100vh; margin: 0; }
+        .login-container { background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 350px; text-align: center; margin-top: auto; }
+        .login-container img { width: 120px; height: auto; margin-bottom: 20px; border-radius: 50%; object-fit: contain; }
+        input { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 1em; }
+        h1 { color: #333; margin-bottom: 25px; font-size: 1.5em; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: #fff; border: none; border-radius: 4px; font-size: 1em; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #0056b3; }
+        .error { color: red; margin-top: 15px; display: none; }
+        footer { margin-top: auto; padding: 20px; color: #555; font-size: 1em; font-weight: bold; }
+    </style>
 </head>
 <body>
-<div class="topbar"><span>الطالب: أحمد عيد - كود 202520018</span><button onclick="sessionStorage.removeItem('portal_ok');location.href='index.html'">تسجيل خروج</button></div>
-<div class="box"><h1>لوحة التحكم</h1><div class="grid"><a href="infrastructure.html" class="card"><h3>البنية التحتية</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="systems_analysis.html" class="card"><h3>تحليل وتصميم النظم</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="computer_programs.html" class="card"><h3>تصميم برامج الحاسب الآلي</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="reports_application.html" class="card"><h3>تطبيقات الحاسب في إعداد التقارير</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="strategic_management.html" class="card"><h3>الإدارة الاستراتيجية</h3><p>تفاصيل ومحاضرات المادة</p></a></div></div>
+
+    <div class="login-container">
+        <img src="photo_2026-10-25_22-19-20.jpg" alt="شعار المعهد">
+        <h1>تسجيل دخول الطلاب</h1>
+        <input type="text" id="studentCode" placeholder="أدخل كود الطالب" required>
+        <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
+        <button onclick="validateLogin()">دخول</button>
+        <p id="errorMsg" class="error">كود الطالب أو كلمة المرور غير صحيحة</p>
+    </div>
+
+    <footer>
+        إعداد الطالب: أحمد عيد
+    </footer>
+
+    <script>
+        // كل مستخدم = سطر hash واحد. ولّد الهاش من صفحة make_hash.html وحطه هنا
+        const OK_HASHES = [
+            "40ff157c23dccdca7fccebdab73161cdb359ddaa72e606f96879e60d6ad44302",
+            "4e5fdba50990ea0fe4c19efbabc6cdcccd3cb67061aadd3bb01aa6c2fe118b0e",
+            "4e8a65e8fb0f65f44be6cad44394f4e5022f2beebc5d330c7f04f25515593024"
+        ];
+        async function sha256(t) {
+            const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+            return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+        async function validateLogin() {
+            const code = document.getElementById('studentCode').value.trim();
+            const password = document.getElementById('password').value;
+            if (OK_HASHES.includes(await sha256(code + ":" + password))) {
+                sessionStorage.setItem("portal_ok", "1");
+                window.location.href = "dashboard.html";
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+    </script>
 </body>
 </html>

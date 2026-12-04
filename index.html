@@ -47,6 +47,7 @@
             const password = document.getElementById('password').value;
             if (OK_HASHES.includes(await sha256(code + ":" + password))) {
                 sessionStorage.setItem("portal_ok", "1");
+                sessionStorage.setItem("portal_code", code);
                 window.location.href = "dashboard.html";
             } else {
                 document.getElementById('errorMsg').style.display = 'block';
