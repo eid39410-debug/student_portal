@@ -21,8 +21,8 @@
     <div class="login-container">
         <img src="photo_2026-10-25_22-19-20.jpg" alt="شعار المعهد">
         <h1>تسجيل دخول الطلاب</h1>
-        <input type="text" id="studentCode" value="202520018" placeholder="أدخل كود الطالب" required>
-        <input type="password" id="password" value="30504222103897" placeholder="أدخل كلمة المرور" required>
+        <input type="text" id="studentCode" placeholder="أدخل كود الطالب" required>
+        <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
         <button onclick="validateLogin()">دخول</button>
         <p id="errorMsg" class="error">كود الطالب أو كلمة المرور غير صحيحة</p>
     </div>
@@ -32,11 +32,15 @@
     </footer>
 
     <script>
-        function validateLogin() {
-            const code = document.getElementById('studentCode').value;
+        const OK_HASH = "40ff157c23dccdca7fccebdab73161cdb359ddaa72e606f96879e60d6ad44302";
+        async function sha256(t) {
+            const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+            return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+        async function validateLogin() {
+            const code = document.getElementById('studentCode').value.trim();
             const password = document.getElementById('password').value;
-
-            if (code === "202520018" && password === "30504222103897") {
+            if (await sha256(code + ":" + password) === OK_HASH) {
                 window.location.href = "dashboard.html";
             } else {
                 document.getElementById('errorMsg').style.display = 'block';
