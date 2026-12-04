@@ -1,114 +1,58 @@
-// الصفحة 1: تسجيل الدخول (فيها main)
-// Compile كل الملفات مع بعض:  g++ -std=c++11 *.cpp -o portal
-// لإضافة مستخدم: شغّل  ./portal --hash  وحط الناتج في USERS تحت
-// ملف مشترك بين الصفحات السبعة
-#ifndef PAGES_H
-#define PAGES_H
-#include <string>
-#include <iostream>
-#include <cstdlib>
-using namespace std;
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفحة دخول الطلاب</title>
+    <style>
+        body { font-family: Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; display: flex; flex-direction: column; justify-content: space-between; align-items: center; min-height: 100vh; margin: 0; }
+        .login-container { background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 350px; text-align: center; margin-top: auto; }
+        .login-container img { width: 120px; height: auto; margin-bottom: 20px; border-radius: 50%; object-fit: contain; }
+        input { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 1em; }
+        h1 { color: #333; margin-bottom: 25px; font-size: 1.5em; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: #fff; border: none; border-radius: 4px; font-size: 1em; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #0056b3; }
+        .error { color: red; margin-top: 15px; display: none; }
+        footer { margin-top: auto; padding: 20px; color: #555; font-size: 1em; font-weight: bold; }
+    </style>
+</head>
+<body>
 
-const string STUDENT_NAME = "أحمد عيد";
+    <div class="login-container">
+        <img src="photo_2026-10-25_22-19-20.jpg" alt="شعار المعهد">
+        <h1>تسجيل دخول الطلاب</h1>
+        <input type="text" id="studentCode" placeholder="أدخل كود الطالب" required>
+        <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
+        <button onclick="validateLogin()">دخول</button>
+        <p id="errorMsg" class="error">كود الطالب أو كلمة المرور غير صحيحة</p>
+    </div>
 
-// الصفحات (كل واحدة في ملف cpp لوحده)
-bool loginPage(string& codeOut);            // login.cpp
-void dashboardPage(const string& code);     // dashboard.cpp
-void infrastructurePage(const string& code);        // infrastructure.cpp
-void systemsAnalysisPage(const string& code);       // systems_analysis.cpp
-void computerProgramsPage(const string& code);      // computer_programs.cpp
-void reportsApplicationPage(const string& code);    // reports_application.cpp
-void strategicManagementPage(const string& code);   // strategic_management.cpp
+    <footer>
+        إعداد الطالب: أحمد عيد
+    </footer>
 
-// أدوات
-string hashPassword(const string& code, const string& pw);
-void openFile(const string& target);
-
-// صفحة مادة عامة: بتعرض قايمة المحاضرات
-void lecturesMenu(const string& title, const string& code, int count, const string* names, const string& imageFile = "", int imageIndex = -1);
-#endif
-
-#include <vector>
-#include <cstdint>
-#include <cstdio>
-
-struct User { string code; string hash; };
-static const vector<User> USERS = {
-    {"202520018", "c604e85aa6374aa3"},
-    {"202520019", "1d7d1f4fb801b343"},
-    {"202520020", "be0175eb701c2903"}
-};
-
-const string SALT = "portal-salt-v2";
-
-string hashPassword(const string& code, const string& pw) {
-    uint64_t h = 1469598103934665603ULL;
-    string data = SALT + ":" + code + ":" + pw;
-    for (int round = 0; round < 100000; round++) {
-        for (size_t i = 0; i < data.size(); i++) {
-            h ^= (unsigned char)data[i];
-            h *= 1099511628211ULL;
+    <script>
+        // كل مستخدم = سطر hash واحد. ولّد الهاش من صفحة make_hash.html وحطه هنا
+        const OK_HASHES = [
+            "40ff157c23dccdca7fccebdab73161cdb359ddaa72e606f96879e60d6ad44302",
+            "4e5fdba50990ea0fe4c19efbabc6cdcccd3cb67061aadd3bb01aa6c2fe118b0e",
+            "4e8a65e8fb0f65f44be6cad44394f4e5022f2beebc5d330c7f04f25515593024"
+        ];
+        async function sha256(t) {
+            const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+            return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
         }
-        h ^= (uint64_t)round;
-    }
-    char buf[32];
-    snprintf(buf, sizeof buf, "%016llx", (unsigned long long)h);
-    return buf;
-}
-
-bool loginPage(string& codeOut) {
-    for (int tries = 3; tries > 0; tries--) {
-        string code, pw;
-        cout << "\n=== تسجيل دخول الطلاب ===\nكود الطالب: ";
-        if (!getline(cin, code)) return false;
-        cout << "كلمة المرور: ";
-        if (!getline(cin, pw)) return false;
-        string h = hashPassword(code, pw);
-        for (size_t i = 0; i < USERS.size(); i++)
-            if (USERS[i].code == code && USERS[i].hash == h) { codeOut = code; return true; }
-        cout << "كود الطالب أو كلمة المرور غير صحيحة. المحاولات المتبقية: " << tries - 1 << "\n";
-    }
-    return false;
-}
-
-int main(int argc, char** argv) {
-    if (argc > 1 && string(argv[1]) == "--hash") {
-        string code, pw;
-        cout << "Code: "; getline(cin, code);
-        cout << "Password: "; getline(cin, pw);
-        cout << "    {\"" << code << "\", \"" << hashPassword(code, pw) << "\"},\n";
-        return 0;
-    }
-    string code;
-    if (loginPage(code)) dashboardPage(code);   // لازم يدخل الأول، غير كده مفيش وصول للصفحات
-    return 0;
-}
-
-// ===== أدوات مشتركة =====
-// أدوات مشتركة: فتح ملف + قايمة المحاضرات
-
-
-void openFile(const string& target) {
-#ifdef _WIN32
-    string cmd = "start \"\" \"" + target + "\"";
-#elif APPLE
-    string cmd = "open \"" + target + "\"";
-#else
-    string cmd = "xdg-open \"" + target + "\" >/dev/null 2>&1";
-#endif
-    system(cmd.c_str());
-}
-
-void lecturesMenu(const string& title, const string& code, int count, const string* names, const string& imageFile, int imageIndex) {
-    while (true) {
-        cout << "\n--- " << title << " --- (كود: " << code << ")\n";
-        for (int i = 0; i < count; i++) cout << i + 1 << ". " << names[i] << "\n";
-        cout << "0. رجوع\nاختر: ";
-        string c;
-        if (!getline(cin, c) || c == "0") return;
-        int n = atoi(c.c_str());
-        if (n < 1 || n > count) { cout << "اختيار غير صحيح.\n"; continue; }
-        if (!imageFile.empty() && n - 1 == imageIndex) openFile(imageFile);
-        else cout << "\n[محتوى المحاضرة هيتضاف هنا]\n";
-    }
-}
+        async function validateLogin() {
+            const code = document.getElementById('studentCode').value.trim();
+            const password = document.getElementById('password').value;
+            if (OK_HASHES.includes(await sha256(code + ":" + password))) {
+                sessionStorage.setItem("portal_ok", "1");
+                sessionStorage.setItem("portal_code", code);
+                window.location.href = "dashboard.html";
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
