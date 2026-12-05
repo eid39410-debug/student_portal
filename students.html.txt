@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قاعدة بيانات الطلاب</title>
+<style>
+body{font-family:Tahoma,Geneva,Verdana,sans-serif;background:#f4f6f9;margin:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;background:#343a40;color:#fff;padding:10px 20px}
+.topbar a{color:#fff;background:#5c67f2;padding:8px 14px;border-radius:4px;text-decoration:none}
+.box{max-width:800px;margin:20px auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,.1)}
+h1{text-align:center;color:#333;font-size:1.5em}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+input{flex:1;min-width:120px;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em}
+button{border:none;border-radius:4px;padding:9px 14px;color:#fff;cursor:pointer;font-size:1em}
+.add{background:#28a745}.edit{background:#f0ad4e}.del{background:#dc3545}.cancel{background:#6c757d}
+table{width:100%;border-collapse:collapse}
+th{background:#5c67f2;color:#fff;padding:10px}
+td{padding:10px;border-bottom:1px solid #ddd;text-align:center}
+td.act{white-space:nowrap}
+#msg{color:#dc3545;min-height:1.2em;text-align:center}
+.cnt{text-align:center;color:#666;margin:8px 0}
+.search{display:flex;gap:8px;align-items:center;margin:14px 0 8px}
+.search input{flex:1;min-width:120px;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em}
+.search .clear{background:#6c757d}
+.empty{text-align:center;color:#999;padding:14px}
+</style>
+</head>
+<body>
+<div class="topbar"><span>قاعدة بيانات الطلاب</span><a href="dashboard.html">الرئيسية</a></div>
+<div class="box">
+<h1 id="ft">إضافة طالب</h1>
+<form id="f">
+<input id="name" placeholder="اسم الطالب" required>
+<input id="code" placeholder="كود الطالب" required>
+<input id="level" placeholder="الفرقة (اختياري)">
+<button class="add" id="sub" type="submit">إضافة</button>
+<button class="cancel" id="cn" type="button" style="display:none">إلغاء</button>
+</form>
+<div id="msg"></div>
+<div class="search"><input id="q" type="search" placeholder="بحث بالاسم أو الكود" oninput="render()"><button class="clear" id="qc" type="button">مسح</button></div>
+<div class="cnt">عدد الطلاب: <b id="n">0</b><span id="res"></span></div>
+<div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الكود</th><th>الفرقة</th><th>إجراءات</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<script>
+var K="portal_students_db",editing=null;
+function load(){var s=localStorage.getItem(K);if(s===null){var d=[{name:"طالب تجريبي ١",code:"1001",level:""},{name:"طالب تجريبي ٢",code:"1002",level:""},{name:"طالب تجريبي ٣",code:"1003",level:""}];localStorage.setItem(K,JSON.stringify(d));return d}try{return JSON.parse(s)}catch(e){return[]}}
+function save(d){localStorage.setItem(K,JSON.stringify(d))}
+function $(i){return document.getElementById(i)}
+function render(){var d=load(),tb=$("tb"),q=($("q").value||"").trim().toLowerCase(),shown=0;
+tb.innerHTML="";$("n").textContent=d.length;
+d.forEach(function(s,i){
+if(q&&String(s.name).toLowerCase().indexOf(q)<0&&String(s.code).toLowerCase().indexOf(q)<0)return;
+shown++;var tr=document.createElement("tr");
+[s.name,s.code,s.level||"-"].forEach(function(t){var td=document.createElement("td");td.textContent=t;tr.appendChild(td)});
+var td=document.createElement("td");td.className="act";
+var e=document.createElement("button");e.className="edit";e.textContent="تعديل";e.onclick=function(){startEdit(i)};
+var x=document.createElement("button");x.className="del";x.textContent="حذف";x.style.marginRight="6px";x.onclick=function(){if(confirm("حذف "+s.name+"؟")){var a=load();a.splice(i,1);save(a);if(editing!==null)reset();render()}};
+td.appendChild(e);td.appendChild(x);tr.appendChild(td);tb.appendChild(tr)});
+if(q){$("res").textContent=" — نتائج البحث: "+shown;
+if(!shown){var tr2=document.createElement("tr");var td2=document.createElement("td");td2.colSpan=4;td2.className="empty";td2.textContent="مفيش طالب بالاسم أو الكود ده";tr2.appendChild(td2);tb.appendChild(tr2)}}
+else{$("res").textContent=""}}
+function startEdit(i){var s=load()[i];editing=i;$("name").value=s.name;$("code").value=s.code;$("level").value=s.level||"";$("sub").textContent="حفظ التعديل";$("ft").textContent="تعديل طالب";$("cn").style.display="";$("msg").textContent="";window.scrollTo(0,0)}
+function reset(){editing=null;$("f").reset();$("sub").textContent="إضافة";$("ft").textContent="إضافة طالب";$("cn").style.display="none"}
+$("cn").onclick=function(){reset();$("msg").textContent=""};
+$("qc").onclick=function(){$("q").value="";render()};
+$("f").onsubmit=function(ev){ev.preventDefault();var d=load(),n=$("name").value.trim(),c=$("code").value.trim(),l=$("level").value.trim();
+if(!n||!c)return;
+for(var i=0;i<d.length;i++){if(d[i].code===c&&i!==editing){$("msg").textContent="الكود ده موجود قبل كده";return}}
+if(editing!==null)d[editing]={name:n,code:c,level:l};else d.push({name:n,code:c,level:l});
+save(d);reset();$("msg").textContent="";$("q").value="";render()};
+render();
+</script>
+</body>
+</html>
+
