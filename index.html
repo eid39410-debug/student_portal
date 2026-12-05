@@ -22,7 +22,7 @@
         <img src="photo_2026-10-25_22-19-20.jpg" alt="شعار المعهد">
         <h1>تسجيل دخول الطلاب</h1>
         <input type="text" id="studentCode" placeholder="أدخل كود الطالب" required>
-        <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
+        <input type="password" id="password" placeholder="أدخل كلمة المرور" required onkeydown="if(event.key==='Enter')validateLogin()">
         <button onclick="validateLogin()">دخول</button>
         <p id="errorMsg" class="error">كود الطالب أو كلمة المرور غير صحيحة</p>
     </div>
@@ -32,26 +32,54 @@
     </footer>
 
     <script>
-        // كل مستخدم = سطر hash واحد. ولّد الهاش من صفحة make_hash.html وحطه هنا
+        // حسابات الإدارة: كل سطر hash لـ (الكود + ":" + كلمة المرور)
         const OK_HASHES = [
             "40ff157c23dccdca7fccebdab73161cdb359ddaa72e606f96879e60d6ad44302",
             "4e5fdba50990ea0fe4c19efbabc6cdcccd3cb67061aadd3bb01aa6c2fe118b0e",
             "4e8a65e8fb0f65f44be6cad44394f4e5022f2beebc5d330c7f04f25515593024"
         ];
+        // نفس المفتاح اللي صفحة قاعدة بيانات الطلاب بتحفظ بيه
+        const DB_KEY = "portal_students_db";
+
         async function sha256(t) {
             const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
             return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
         }
+
+        function dbStudents() {
+            try {
+                const raw = localStorage.getItem(DB_KEY);
+                const d = raw ? JSON.parse(raw) : [];
+                return Array.isArray(d) ? d : [];
+            } catch (e) { return []; }
+        }
+
+        function enter(code, name) {
+            sessionStorage.setItem("portal_ok", "1");
+            sessionStorage.setItem("portal_code", code);
+            sessionStorage.setItem("portal_name", name || "");
+            window.location.href = "dashboard.html";
+        }
+
         async function validateLogin() {
             const code = document.getElementById('studentCode').value.trim();
             const password = document.getElementById('password').value;
-            if (OK_HASHES.includes(await sha256(code + ":" + password))) {
-                sessionStorage.setItem("portal_ok", "1");
-                sessionStorage.setItem("portal_code", code);
-                window.location.href = "dashboard.html";
-            } else {
-                document.getElementById('errorMsg').style.display = 'block';
+            const err = document.getElementById('errorMsg');
+            if (!code || !password) {
+                err.textContent = "اكتب كود الطالب وكلمة المرور";
+                err.style.display = 'block';
+                return;
             }
+            // 1) حسابات الإدارة المسجلة بالهاش
+            if (OK_HASHES.includes(await sha256(code + ":" + password))) { enter(code, ""); return; }
+            // 2) أي طالب متضاف في صفحة قاعدة بيانات الطلاب
+            const st = dbStudents().filter(s => String(s.code).trim() === code)[0];
+            if (st) {
+                const pass = (st.password && String(st.password).length) ? String(st.password) : String(st.code).trim();
+                if (password === pass) { enter(code, st.name); return; }
+            }
+            err.textContent = "كود الطالب أو كلمة المرور غير صحيحة";
+            err.style.display = 'block';
         }
     </script>
 </body>
