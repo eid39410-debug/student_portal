@@ -38,7 +38,7 @@ td.act{white-space:nowrap}
 <button class="cancel" id="cn" type="button" style="display:none">إلغاء</button>
 </form>
 <div id="msg"></div>
-<div class="search"><input id="q" type="search" placeholder="بحث بالاسم أو الكود" oninput="render()"><button class="clear" id="qc" type="button">مسح</button></div>
+<div class="search"><input id="q" type="search" placeholder="بحث بالاسم أو الكود" oninput="render()"><button id="qc" type="button">بحث</button></div>
 <div class="cnt">عدد الطلاب: <b id="n">0</b><span id="res"></span></div>
 <div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الكود</th><th>الفرقة</th><th>إجراءات</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
@@ -63,7 +63,7 @@ else{$("res").textContent=""}}
 function startEdit(i){var s=load()[i];editing=i;$("name").value=s.name;$("code").value=s.code;$("level").value=s.level||"";$("sub").textContent="حفظ التعديل";$("ft").textContent="تعديل طالب";$("cn").style.display="";$("msg").textContent="";window.scrollTo(0,0)}
 function reset(){editing=null;$("f").reset();$("sub").textContent="إضافة";$("ft").textContent="إضافة طالب";$("cn").style.display="none"}
 $("cn").onclick=function(){reset();$("msg").textContent=""};
-$("qc").onclick=function(){$("q").value="";render()};
+$("qc").onclick=function(){render()};$("q").onkeydown=function(e){if(e.key==="Enter")render()};
 $("f").onsubmit=function(ev){ev.preventDefault();var d=load(),n=$("name").value.trim(),c=$("code").value.trim(),l=$("level").value.trim();
 if(!n||!c)return;
 for(var i=0;i<d.length;i++){if(d[i].code===c&&i!==editing){$("msg").textContent="الكود ده موجود قبل كده";return}}
