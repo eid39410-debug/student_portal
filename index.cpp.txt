@@ -1,0 +1,114 @@
+// الصفحة 1: تسجيل الدخول (فيها main)
+// Compile كل الملفات مع بعض:  g++ -std=c++11 *.cpp -o portal
+// لإضافة مستخدم: شغّل  ./portal --hash  وحط الناتج في USERS تحت
+// ملف مشترك بين الصفحات السبعة
+#ifndef PAGES_H
+#define PAGES_H
+#include <string>
+#include <iostream>
+#include <cstdlib>
+using namespace std;
+
+const string STUDENT_NAME = "أحمد عيد";
+
+// الصفحات (كل واحدة في ملف cpp لوحده)
+bool loginPage(string& codeOut);            // login.cpp
+void dashboardPage(const string& code);     // dashboard.cpp
+void infrastructurePage(const string& code);        // infrastructure.cpp
+void systemsAnalysisPage(const string& code);       // systems_analysis.cpp
+void computerProgramsPage(const string& code);      // computer_programs.cpp
+void reportsApplicationPage(const string& code);    // reports_application.cpp
+void strategicManagementPage(const string& code);   // strategic_management.cpp
+
+// أدوات
+string hashPassword(const string& code, const string& pw);
+void openFile(const string& target);
+
+// صفحة مادة عامة: بتعرض قايمة المحاضرات
+void lecturesMenu(const string& title, const string& code, int count, const string* names, const string& imageFile = "", int imageIndex = -1);
+#endif
+
+#include <vector>
+#include <cstdint>
+#include <cstdio>
+
+struct User { string code; string hash; };
+static const vector<User> USERS = {
+    {"202520018", "c604e85aa6374aa3"},
+    {"202520019", "1d7d1f4fb801b343"},
+    {"202520020", "be0175eb701c2903"}
+};
+
+const string SALT = "portal-salt-v2";
+
+string hashPassword(const string& code, const string& pw) {
+    uint64_t h = 1469598103934665603ULL;
+    string data = SALT + ":" + code + ":" + pw;
+    for (int round = 0; round < 100000; round++) {
+        for (size_t i = 0; i < data.size(); i++) {
+            h ^= (unsigned char)data[i];
+            h *= 1099511628211ULL;
+        }
+        h ^= (uint64_t)round;
+    }
+    char buf[32];
+    snprintf(buf, sizeof buf, "%016llx", (unsigned long long)h);
+    return buf;
+}
+
+bool loginPage(string& codeOut) {
+    for (int tries = 3; tries > 0; tries--) {
+        string code, pw;
+        cout << "\n=== تسجيل دخول الطلاب ===\nكود الطالب: ";
+        if (!getline(cin, code)) return false;
+        cout << "كلمة المرور: ";
+        if (!getline(cin, pw)) return false;
+        string h = hashPassword(code, pw);
+        for (size_t i = 0; i < USERS.size(); i++)
+            if (USERS[i].code == code && USERS[i].hash == h) { codeOut = code; return true; }
+        cout << "كود الطالب أو كلمة المرور غير صحيحة. المحاولات المتبقية: " << tries - 1 << "\n";
+    }
+    return false;
+}
+
+int main(int argc, char** argv) {
+    if (argc > 1 && string(argv[1]) == "--hash") {
+        string code, pw;
+        cout << "Code: "; getline(cin, code);
+        cout << "Password: "; getline(cin, pw);
+        cout << "    {\"" << code << "\", \"" << hashPassword(code, pw) << "\"},\n";
+        return 0;
+    }
+    string code;
+    if (loginPage(code)) dashboardPage(code);   // لازم يدخل الأول، غير كده مفيش وصول للصفحات
+    return 0;
+}
+
+// ===== أدوات مشتركة =====
+// أدوات مشتركة: فتح ملف + قايمة المحاضرات
+
+
+void openFile(const string& target) {
+#ifdef _WIN32
+    string cmd = "start \"\" \"" + target + "\"";
+#elif __APPLE__
+    string cmd = "open \"" + target + "\"";
+#else
+    string cmd = "xdg-open \"" + target + "\" >/dev/null 2>&1";
+#endif
+    system(cmd.c_str());
+}
+
+void lecturesMenu(const string& title, const string& code, int count, const string* names, const string& imageFile, int imageIndex) {
+    while (true) {
+        cout << "\n--- " << title << " --- (كود: " << code << ")\n";
+        for (int i = 0; i < count; i++) cout << i + 1 << ". " << names[i] << "\n";
+        cout << "0. رجوع\nاختر: ";
+        string c;
+        if (!getline(cin, c) || c == "0") return;
+        int n = atoi(c.c_str());
+        if (n < 1 || n > count) { cout << "اختيار غير صحيح.\n"; continue; }
+        if (!imageFile.empty() && n - 1 == imageIndex) openFile(imageFile);
+        else cout << "\n[محتوى المحاضرة هيتضاف هنا]\n";
+    }
+}

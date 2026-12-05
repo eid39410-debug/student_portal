@@ -1,0 +1,45 @@
+// الصفحة 2: لوحة التحكم
+// ملف مشترك بين الصفحات السبعة
+#ifndef PAGES_H
+#define PAGES_H
+#include <string>
+#include <iostream>
+#include <cstdlib>
+using namespace std;
+
+const string STUDENT_NAME = "أحمد عيد";
+
+// الصفحات (كل واحدة في ملف cpp لوحده)
+bool loginPage(string& codeOut);            // login.cpp
+void dashboardPage(const string& code);     // dashboard.cpp
+void infrastructurePage(const string& code);        // infrastructure.cpp
+void systemsAnalysisPage(const string& code);       // systems_analysis.cpp
+void computerProgramsPage(const string& code);      // computer_programs.cpp
+void reportsApplicationPage(const string& code);    // reports_application.cpp
+void strategicManagementPage(const string& code);   // strategic_management.cpp
+
+// أدوات
+string hashPassword(const string& code, const string& pw);
+void openFile(const string& target);
+
+// صفحة مادة عامة: بتعرض قايمة المحاضرات
+void lecturesMenu(const string& title, const string& code, int count, const string* names, const string& imageFile = "", int imageIndex = -1);
+#endif
+
+
+void dashboardPage(const string& code) {
+    while (true) {
+        cout << "\n=== لوحة التحكم ===\nالطالب: " << STUDENT_NAME << " - كود " << code << "\n"
+             << "1. البنية التحتية\n2. تحليل وتصميم النظم\n3. تصميم برامج الحاسب الآلي\n"
+             << "4. تطبيقات الحاسب في إعداد التقارير\n5. الإدارة الاستراتيجية\n0. تسجيل خروج\nاختر: ";
+        string c;
+        if (!getline(cin, c)) return;
+        if (c == "0") { cout << "تم تسجيل الخروج.\n"; return; }
+        else if (c == "1") infrastructurePage(code);
+        else if (c == "2") systemsAnalysisPage(code);
+        else if (c == "3") computerProgramsPage(code);
+        else if (c == "4") reportsApplicationPage(code);
+        else if (c == "5") strategicManagementPage(code);
+        else cout << "اختيار غير صحيح.\n";
+    }
+}

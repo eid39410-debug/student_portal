@@ -1,0 +1,34 @@
+// الصفحة 4: تحليل وتصميم النظم
+// لإضافة محاضرة: ضيف اسمها في names وزوّد العدد في lecturesMenu
+// ملف مشترك بين الصفحات السبعة
+#ifndef PAGES_H
+#define PAGES_H
+#include <string>
+#include <iostream>
+#include <cstdlib>
+using namespace std;
+
+const string STUDENT_NAME = "أحمد عيد";
+
+// الصفحات (كل واحدة في ملف cpp لوحده)
+bool loginPage(string& codeOut);            // login.cpp
+void dashboardPage(const string& code);     // dashboard.cpp
+void infrastructurePage(const string& code);        // infrastructure.cpp
+void systemsAnalysisPage(const string& code);       // systems_analysis.cpp
+void computerProgramsPage(const string& code);      // computer_programs.cpp
+void reportsApplicationPage(const string& code);    // reports_application.cpp
+void strategicManagementPage(const string& code);   // strategic_management.cpp
+
+// أدوات
+string hashPassword(const string& code, const string& pw);
+void openFile(const string& target);
+
+// صفحة مادة عامة: بتعرض قايمة المحاضرات
+void lecturesMenu(const string& title, const string& code, int count, const string* names, const string& imageFile = "", int imageIndex = -1);
+#endif
+
+
+void systemsAnalysisPage(const string& code) {
+    static const string names[] = {"المحاضرة 1: مقدمة المادة", "صورة توضيحية (hicmis.jpg)"};
+    lecturesMenu("تحليل وتصميم النظم", code, 2, names, "hicmis.jpg", 1);   // الصورة لازم تكون جنب البرنامج
+}
