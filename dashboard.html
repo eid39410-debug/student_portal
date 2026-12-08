@@ -21,7 +21,22 @@ h2.sec{font-size:1.15em;margin:32px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
 .card{padding:20px;background:#007bff;color:#fff;border-radius:8px;text-align:center;text-decoration:none}.card:hover{background:#0056b3}
 .card h3{margin:0 0 10px}.card p{margin:0;font-size:.9em;opacity:.9}
-.logo{display:block;margin:0 auto 20px;max-width:160px;height:auto}</style>
+.logo{display:block;margin:0 auto 20px;max-width:160px;height:auto}
+.db-link{display:block;margin:20px auto 0;max-width:280px;text-align:center;padding:12px 16px;border:1px solid #1e95c9;border-radius:8px;color:#1e95c9;font-weight:bold;text-decoration:none;background:#fff}
+.db-link:hover{background:#eef8fc}
+/* ===== كروت المواد (مطابقة لمرجع المعهد) ===== */
+.cards{display:grid;grid-template-columns:1fr;gap:14px;max-width:720px;margin:0 auto}
+.cards>.empty{grid-column:1/-1}
+.cc{display:flex;flex-direction:column;background:#fff;border:1px solid #d4d4d4;border-radius:8px;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic',Tahoma,sans-serif}
+.cc-cover{width:100%;aspect-ratio:418/185;background-color:#e6e6e6;background-position:center;background-size:56px 56px}
+.cc-body{position:relative;box-sizing:border-box;display:flex;flex-direction:column;aspect-ratio:418/199;padding:17px 14px 72px;text-align:left}
+.cc-title{margin:0;font-size:1.05em;font-weight:400;color:#1e95c9;line-height:1.45}
+.cc-sub{margin:3px 0 0;font-size:.9em;font-weight:400;color:#212529;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-more{position:absolute;right:14px;bottom:11px;width:41px;height:59px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff;border:1px solid #e8e8e8;border-radius:8px;text-decoration:none;cursor:pointer}
+.cc-more span{display:block;width:4px;height:4px;border-radius:50%;background:#212529}
+@media (min-width:720px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cards{gap:14px}}
+</style>
 </head>
 <body>
 <div class="topbar"><span>كود الطالب: <b id="who"></b></span><button onclick="sessionStorage.removeItem('portal_ok');sessionStorage.removeItem('portal_code');sessionStorage.removeItem('portal_name');location.href='index.html'">تسجيل خروج</button></div>
@@ -30,13 +45,10 @@ h2.sec{font-size:1.15em;margin:32px 0 12px}
 <div class="sub" id="hello"></div>
 
 <h2 class="sec">موادي</h2>
-<div id="courses"><div class="empty">جاري التحميل...</div></div>
+<div id="courses" class="cards"><div class="empty">جاري التحميل...</div></div>
 
-<h2 class="sec">المحاضرات</h2>
-<div id="lectures"><div class="empty">جاري التحميل...</div></div>
+<a class="db-link" href="students.html">قاعدة بيانات الطلاب</a>
 
-<h2 class="sec">صفحات المواد</h2>
-<div class="grid"><a href="infrastructure.html" class="card"><h3>البنية التحتية</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="systems_analysis.html" class="card"><h3>تحليل وتصميم النظم</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="computer_programs.html" class="card"><h3>تصميم برامج الحاسب الآلي</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="reports_application.html" class="card"><h3>تطبيقات الحاسب في إعداد التقارير</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="strategic_management.html" class="card"><h3>الإدارة الاستراتيجية</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="students.html" class="card" style="background:#28a745"><h3>قاعدة بيانات الطلاب</h3><p>عرض قائمة الطلاب</p></a></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -89,97 +101,129 @@ function item(title, lines) {
     return box;
 }
 
+/* ====== غلاف الكارت: لون ونقش ثابتين لكل مادة، بنفس ترتيب مرجع المعهد ====== */
+const COVER_STYLES = [
+    { a: '#ebbd68', b: '#fbcc74', pattern: 'checker' },
+    { a: '#6356cf', b: '#7a6ce6', pattern: 'diamond' },
+    { a: '#1f9d84', b: '#7fd0bb', pattern: 'stripes' },
+    { a: '#dd6b45', b: '#f2a888', pattern: 'dots' },
+    { a: '#2f6fb3', b: '#7fb0e0', pattern: 'checker' },
+    { a: '#b64c86', b: '#e58fba', pattern: 'diamond' },
+    { a: '#5c8a4a', b: '#9ac47e', pattern: 'stripes' },
+    { a: '#a2805f', b: '#d3b596', pattern: 'dots' }
+];
+
+function paintCover(el, index) {
+    if (!el) return;
+    const s = COVER_STYLES[index % COVER_STYLES.length];
+    const a = s.a, b = s.b;
+    let image, size;
+    if (s.pattern === 'checker') {
+        image = 'repeating-conic-gradient(' + a + ' 0% 25%, ' + b + ' 0% 50%)';
+        size = '26.4% 59.4%';
+    } else if (s.pattern === 'stripes') {
+        image = 'repeating-linear-gradient(45deg, ' + a + ' 0 15px, ' + b + ' 15px 30px)';
+        size = 'auto';
+    } else if (s.pattern === 'dots') {
+        image = 'radial-gradient(circle, ' + a + ' 12px, transparent 13px)';
+        size = '42px 42px';
+    } else {
+        image = 'repeating-linear-gradient(68deg, rgba(255,255,255,.12) 0 11%, rgba(255,255,255,0) 11% 22%), repeating-linear-gradient(-68deg, rgba(255,255,255,.12) 0 11%, rgba(255,255,255,0) 11% 22%)';
+        size = 'auto';
+    }
+    el.style.backgroundColor = (s.pattern === 'diamond') ? a : b;
+    el.style.backgroundImage = image;
+    el.style.backgroundSize = size;
+}
+
+/* ====== صفحة كل مادة (زرار النقط بيوصلها) ====== */
+const COURSE_PAGES = {
+    'INF101': 'infrastructure.html',
+    'SAD102': 'systems_analysis.html',
+    'CPD103': 'computer_programs.html',
+    'CAR104': 'reports_application.html',
+    'STM105': 'strategic_management.html'
+};
+const COURSE_PAGE_HINTS = [
+    ['البنية التحتية', 'infrastructure.html'],
+    ['تحليل وتصميم', 'systems_analysis.html'],
+    ['تصميم برامج', 'computer_programs.html'],
+    ['التقارير', 'reports_application.html'],
+    ['الاستراتيجية', 'strategic_management.html']
+];
+
+function pageFor(cc, cname) {
+    const key = String(cc || '').trim().toUpperCase();
+    if (COURSE_PAGES[key]) return COURSE_PAGES[key];
+    for (let i = 0; i < COURSE_PAGE_HINTS.length; i++) {
+        if (cname && cname.indexOf(COURSE_PAGE_HINTS[i][0]) >= 0) return COURSE_PAGE_HINTS[i][1];
+    }
+    return '#';
+}
+
+function courseCard(cc, course, reg, index) {
+    const card = document.createElement('div');
+    card.className = 'cc';
+
+    const cv = document.createElement('div');
+    cv.className = 'cc-cover';
+    paintCover(cv, index);
+    card.appendChild(cv);
+
+    const body = document.createElement('div');
+    body.className = 'cc-body';
+
+    const cname = (course && course['اسم المادة']) ? String(course['اسم المادة']).trim() : cc;
+
+    const title = document.createElement('h3');
+    title.className = 'cc-title';
+    title.textContent = cname + ' ' + cc;
+    body.appendChild(title);
+
+    const dtext = (course && course['وصف المادة']) ? String(course['وصف المادة']).trim() : '';
+    if (dtext && dtext !== cname) {
+        const sub = document.createElement('div');
+        sub.className = 'cc-sub';
+        sub.textContent = dtext;
+        body.appendChild(sub);
+    }
+
+    const more = document.createElement('a');
+    more.className = 'cc-more';
+    more.href = pageFor(cc, cname);
+    more.title = 'صفحة المادة';
+    for (let i = 0; i < 3; i++) more.appendChild(document.createElement('span'));
+    body.appendChild(more);
+
+    card.appendChild(body);
+    return card;
+}
+
 async function loadDashboard() {
     const coursesBox = $('courses');
-    const lecBox = $('lectures');
 
     if (!code) {
         empty(coursesBox, 'مش عارف كود الطالب. اعمل تسجيل خروج وادخل تاني.');
-        empty(lecBox, '');
         return;
     }
 
-    const regRes = await sb.from('التسجيل').select('*').eq('كود الطالب', code);
-    if (regRes.error) {
-        empty(coursesBox, 'مش قادر أقرأ المواد من قاعدة البيانات دلوقتي. حدّث الصفحة وحاول تاني.');
-        empty(lecBox, '');
-        return;
-    }
-
-    const regs = regRes.data || [];
-    if (!regs.length) {
-        empty(coursesBox, 'مفيش مواد مسجلة بكودك لحد دلوقتي.');
-        empty(lecBox, 'مفيش محاضرات.');
-        return;
-    }
-
-    const codes = [];
-    regs.forEach(function (r) {
-        const c = String(r['كود المادة'] || '').trim();
-        if (c && codes.indexOf(c) < 0) codes.push(c);
-    });
-
+    /* كروت المواد: الخمس مواد اللي في المنصة، كل واحدة ليها صفحة */
+    const PLATFORM_COURSES = ['INF101', 'SAD102', 'CPD103', 'CAR104', 'STM105'];
     let courses = [];
-    if (codes.length) {
-        const cr = await sb.from('المواد').select('*').in('كود المادة', codes);
-        if (!cr.error) courses = cr.data || [];
-    }
+    const cr = await sb.from('المواد').select('*').in('كود المادة', PLATFORM_COURSES);
+    if (!cr.error) courses = cr.data || [];
     const byCode = {};
     courses.forEach(function (c) { byCode[String(c['كود المادة'] || '').trim()] = c; });
 
     coursesBox.innerHTML = '';
-    regs.forEach(function (r) {
-        const cc = String(r['كود المادة'] || '').trim();
-        const course = byCode[cc];
-        const title = (course && course['اسم المادة']) ? course['اسم المادة'] : cc;
-        const desc = (course && course['وصف المادة']) ? course['وصف المادة'] : 'كود المادة: ' + cc;
-        const grade = (r['الدرجة'] === null || r['الدرجة'] === undefined) ? '-' : r['الدرجة'];
-        coursesBox.appendChild(item(title, [
-            { text: desc, cls: 'item-desc' },
-            { text: 'الدرجة: ' + grade + ' — الحالة: ' + (r['الحالة'] || '-') }
-        ]));
+    PLATFORM_COURSES.forEach(function (cc, i) {
+        coursesBox.appendChild(courseCard(cc, byCode[cc], null, i));
     });
 
-    let lectures = [];
-    if (codes.length) {
-        const lr = await sb.from('المحاضرات').select('*').in('كود المادة', codes);
-        if (lr.error) {
-            empty(lecBox, 'مش قادر أقرأ المحاضرات من قاعدة البيانات دلوقتي.');
-            return;
-        }
-        lectures = lr.data || [];
-    }
-    if (!lectures.length) {
-        empty(lecBox, 'مفيش محاضرات مسجلة للمواد دي لحد دلوقتي.');
-        return;
-    }
-
-    lectures.sort(function (a, b) {
-        return Number(a['رقم المحاضرة'] || 0) - Number(b['رقم المحاضرة'] || 0);
-    });
-
-    lecBox.innerHTML = '';
-    lectures.forEach(function (l) {
-        const cc = String(l['كود المادة'] || '').trim();
-        const course = byCode[cc];
-        const cname = (course && course['اسم المادة']) ? course['اسم المادة'] : cc;
-        const title = l['عنوان المحاضرة'] || ('محاضرة رقم ' + (l['رقم المحاضرة'] || ''));
-        const lines = [{ text: 'المادة: ' + cname + ' — النوع: ' + (l['نوع المحتوى'] || '-') }];
-        const content = l['المحتوى'] ? String(l['المحتوى']).trim() : '';
-        if (content) {
-            if (/^https?:\/\//i.test(content)) {
-                lines.push({ href: content, text: 'فتح المحتوى' });
-            } else {
-                lines.push({ text: 'المحتوى: ' + content });
-            }
-        }
-        lecBox.appendChild(item(title, lines));
-    });
 }
 
 loadDashboard().catch(function () {
     empty($('courses'), 'مش قادر أقرأ البيانات من قاعدة البيانات دلوقتي. حدّث الصفحة وحاول تاني.');
-    empty($('lectures'), '');
 });
 </script>
 </body>
