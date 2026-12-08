@@ -27,13 +27,12 @@ h2.sec{font-size:1.15em;margin:32px 0 12px}
 /* ===== كروت المواد (مطابقة لمرجع المعهد) ===== */
 .cards{display:grid;grid-template-columns:1fr;gap:14px;max-width:720px;margin:0 auto}
 .cards>.empty{grid-column:1/-1}
-.cc{display:flex;flex-direction:column;background:#fff;border:1px solid #d4d4d4;border-radius:8px;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic',Tahoma,sans-serif}
+.cc{display:flex;flex-direction:column;background:#fff;border:1px solid #d4d4d4;border-radius:8px;overflow:hidden;text-decoration:none;color:inherit;cursor:pointer;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic',Tahoma,sans-serif}
+.cc:active{background:#fafafa}
 .cc-cover{width:100%;aspect-ratio:418/185;background-color:#e6e6e6;background-position:center;background-size:56px 56px}
-.cc-body{position:relative;box-sizing:border-box;display:flex;flex-direction:column;aspect-ratio:418/199;padding:17px 14px 72px;text-align:left}
+.cc-body{position:relative;box-sizing:border-box;display:flex;flex-direction:column;aspect-ratio:418/140;padding:16px 14px 18px;text-align:left}
 .cc-title{margin:0;font-size:1.05em;font-weight:400;color:#1e95c9;line-height:1.45}
 .cc-sub{margin:3px 0 0;font-size:.9em;font-weight:400;color:#212529;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cc-more{position:absolute;right:14px;bottom:11px;width:41px;height:59px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff;border:1px solid #e8e8e8;border-radius:8px;text-decoration:none;cursor:pointer}
-.cc-more span{display:block;width:4px;height:4px;border-radius:50%;background:#212529}
 @media (min-width:720px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.cards{gap:14px}}
 </style>
@@ -162,8 +161,9 @@ function pageFor(cc, cname) {
 }
 
 function courseCard(cc, course, reg, index) {
-    const card = document.createElement('div');
+    const card = document.createElement('a');
     card.className = 'cc';
+    card.href = pageFor(cc, (course && course['اسم المادة']) ? String(course['اسم المادة']).trim() : cc);
 
     const cv = document.createElement('div');
     cv.className = 'cc-cover';
@@ -187,13 +187,6 @@ function courseCard(cc, course, reg, index) {
         sub.textContent = dtext;
         body.appendChild(sub);
     }
-
-    const more = document.createElement('a');
-    more.className = 'cc-more';
-    more.href = pageFor(cc, cname);
-    more.title = 'صفحة المادة';
-    for (let i = 0; i < 3; i++) more.appendChild(document.createElement('span'));
-    body.appendChild(more);
 
     card.appendChild(body);
     return card;
