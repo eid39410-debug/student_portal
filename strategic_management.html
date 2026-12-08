@@ -12,6 +12,9 @@
 .box{max-width:800px;margin:30px auto;background:#fff;padding:30px;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,.1)}
 h1,h2{text-align:center;color:#333}.sub{color:#666;text-align:center;margin-bottom:30px}
 .item{border:1px solid #ddd;margin-bottom:15px;padding:15px;border-radius:6px}.item h3{margin-top:0;color:#5c67f2}
+.item p{margin:6px 0;color:#444}
+.meta{color:#666;font-size:.9em;margin-top:6px}
+.wait{text-align:center;color:#999}
 .back{display:block;width:200px;margin:30px auto 0;padding:12px;background:#5c67f2;border-radius:4px;color:#fff;text-align:center;text-decoration:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
 .card{padding:20px;background:#007bff;color:#fff;border-radius:8px;text-align:center;text-decoration:none}.card:hover{background:#0056b3}
@@ -19,8 +22,119 @@ h1,h2{text-align:center;color:#333}.sub{color:#666;text-align:center;margin-bott
 .logo{display:block;margin:0 auto 20px;max-width:160px;height:auto}</style>
 </head>
 <body>
-<div class="topbar"><span>كود الطالب: <b id="who"></b></span><button onclick="sessionStorage.removeItem('portal_ok');location.href='index.html'">تسجيل خروج</button></div>
-<div class="box"><h2>الإدارة الاستراتيجية</h2><div class="item"><h3>المحاضرة 1: مدخل للإدارة الاستراتيجية</h3><p>مفاهيم التخطيط الاستراتيجي وتحليل البيئة التنظيمية.</p></div><a href="dashboard.html" class="back">العودة للوحة التحكم</a></div>
-<script>document.getElementById("who").textContent=sessionStorage.getItem("portal_code")||"";</script>
+<div class="topbar"><span>كود الطالب: <b id="who"></b></span><button onclick="sessionStorage.removeItem('portal_ok');sessionStorage.removeItem('portal_code');sessionStorage.removeItem('portal_name');location.href='index.html'">تسجيل خروج</button></div>
+<div class="box"><h2 id="courseTitle">الإدارة الاستراتيجية</h2><p class="sub" id="courseDesc"></p>
+<div id="lectures"><div class="item wait">جاري التحميل...</div></div>
+<a href="dashboard.html" class="back">العودة للوحة التحكم</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ====== بيانات قاعدة البيانات (Supabase) ====== */
+const SUPABASE_URL = "https://alfctekfdpnxjleijmtq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_AzN2J8IH9ImMatUzFAj1MA_YZ6GkGl9";
+/* ============================================= */
+
+/* كود المادة في جدول المواد. لو مش موجود، الصفحة بتدور على اسم المادة. */
+const COURSE_CODE = "STM105";
+const COURSE_NAME = "الإدارة الاستراتيجية";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+document.getElementById('who').textContent = sessionStorage.getItem('portal_code') || '';
+
+function show(text) {
+    const box = document.getElementById('lectures');
+    box.innerHTML = '';
+    const d = document.createElement('div');
+    d.className = 'item wait';
+    d.textContent = text;
+    box.appendChild(d);
+}
+
+function normName(s) {
+    return String(s || '')
+        .replace(/[ـ‌‏]/g, '')
+        .replace(/\s+/g, '')
+        .replace(/ال/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه');
+}
+
+function pickCourse(all, wanted) {
+    const w = normName(wanted);
+    let hit = all.filter(function (c) { return normName(c['اسم المادة']) === w; })[0];
+    if (hit) return hit;
+    hit = all.filter(function (c) {
+        const n = normName(c['اسم المادة']);
+        return n && (n.indexOf(w) >= 0 || w.indexOf(n) >= 0);
+    })[0];
+    return hit || null;
+}
+
+async function loadLectures() {
+    const box = document.getElementById('lectures');
+    let course = null;
+
+    const byCode = await sb.from('المواد').select('*').eq('كود المادة', COURSE_CODE).limit(1);
+    if (byCode.error) { show('مش قادر أقرأ قاعدة البيانات دلوقتي. حدّث الصفحة وحاول تاني.'); return; }
+    if (byCode.data && byCode.data.length) course = byCode.data[0];
+
+    if (!course) {
+        const all = await sb.from('المواد').select('*');
+        if (!all.error) course = pickCourse(all.data || [], COURSE_NAME);
+    }
+
+    if (!course) {
+        show('المادة دي مش مضافة في قاعدة البيانات لسه. ضيفها من Access في جدول المواد (اسم المادة: ' + COURSE_NAME + ')، وأي محاضرة تضيفها هتظهر هنا لوحدها.');
+        return;
+    }
+
+    const code = String(course['كود المادة'] || '').trim();
+    if (course['اسم المادة']) document.getElementById('courseTitle').textContent = course['اسم المادة'];
+    if (course['وصف المادة']) document.getElementById('courseDesc').textContent = course['وصف المادة'];
+
+    const lec = await sb.from('المحاضرات').select('*').eq('كود المادة', code).order('رقم المحاضرة', { ascending: true });
+    if (lec.error) { show('مش قادر أقرأ المحاضرات دلوقتي. حدّث الصفحة وحاول تاني.'); return; }
+
+    const list = lec.data || [];
+    if (!list.length) { show('مفيش محاضرات مسجلة للمادة دي لحد دلوقتي. ضيفها من Access في جدول المحاضرات وهتظهر هنا.'); return; }
+
+    box.innerHTML = '';
+    list.forEach(function (l, i) {
+        const item = document.createElement('div');
+        item.className = 'item';
+
+        const h = document.createElement('h3');
+        h.textContent = l['عنوان المحاضرة'] || ('محاضرة ' + (i + 1));
+        item.appendChild(h);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = 'النوع: ' + (l['نوع المحتوى'] || '-');
+        item.appendChild(meta);
+
+        const content = l['المحتوى'] ? String(l['المحتوى']).trim() : '';
+        if (content) {
+            const p = document.createElement('p');
+            if (/^https?:\/\//i.test(content)) {
+                const a = document.createElement('a');
+                a.href = content;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.textContent = 'فتح المحتوى';
+                p.appendChild(a);
+            } else {
+                p.textContent = content;
+            }
+            item.appendChild(p);
+        }
+        box.appendChild(item);
+    });
+}
+
+loadLectures().catch(function () {
+    show('مش قادر أقرأ البيانات دلوقتي. حدّث الصفحة وحاول تاني.');
+});
+</script>
 </body>
 </html>
