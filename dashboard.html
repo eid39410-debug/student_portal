@@ -11,7 +11,12 @@
 .topbar button{background:#dc3545;color:#fff;border:none;border-radius:4px;padding:8px 14px;cursor:pointer;font-size:1em}
 .box{max-width:800px;margin:30px auto;background:#fff;padding:30px;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,.1)}
 h1,h2{text-align:center;color:#333}.sub{color:#666;text-align:center;margin-bottom:30px}
+h2.sec{font-size:1.15em;margin:32px 0 12px}
 .item{border:1px solid #ddd;margin-bottom:15px;padding:15px;border-radius:6px}.item h3{margin-top:0;color:#5c67f2}
+.item p{margin:6px 0;color:#444}
+.item-desc{margin:6px 0;color:#444}
+.meta{color:#666;font-size:.9em;margin-top:6px}
+.empty{text-align:center;color:#999;padding:14px}
 .back{display:block;width:200px;margin:30px auto 0;padding:12px;background:#5c67f2;border-radius:4px;color:#fff;text-align:center;text-decoration:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
 .card{padding:20px;background:#007bff;color:#fff;border-radius:8px;text-align:center;text-decoration:none}.card:hover{background:#0056b3}
@@ -19,8 +24,163 @@ h1,h2{text-align:center;color:#333}.sub{color:#666;text-align:center;margin-bott
 .logo{display:block;margin:0 auto 20px;max-width:160px;height:auto}</style>
 </head>
 <body>
-<div class="topbar"><span>كود الطالب: <b id="who"></b></span><button onclick="sessionStorage.removeItem('portal_ok');location.href='index.html'">تسجيل خروج</button></div>
-<div class="box"><h1>لوحة التحكم</h1><div class="grid"><a href="infrastructure.html" class="card"><h3>البنية التحتية</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="systems_analysis.html" class="card"><h3>تحليل وتصميم النظم</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="computer_programs.html" class="card"><h3>تصميم برامج الحاسب الآلي</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="reports_application.html" class="card"><h3>تطبيقات الحاسب في إعداد التقارير</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="strategic_management.html" class="card"><h3>الإدارة الاستراتيجية</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="students.html" class="card" style="background:#28a745"><h3>قاعدة بيانات الطلاب</h3><p>إضافة وتعديل وحذف الطلاب</p></a></div></div>
-<script>document.getElementById("who").textContent=sessionStorage.getItem("portal_code")||"";</script>
+<div class="topbar"><span>كود الطالب: <b id="who"></b></span><button onclick="sessionStorage.removeItem('portal_ok');sessionStorage.removeItem('portal_code');sessionStorage.removeItem('portal_name');location.href='index.html'">تسجيل خروج</button></div>
+<div class="box">
+<h1>لوحة التحكم</h1>
+<div class="sub" id="hello"></div>
+
+<h2 class="sec">موادي</h2>
+<div id="courses"><div class="empty">جاري التحميل...</div></div>
+
+<h2 class="sec">المحاضرات</h2>
+<div id="lectures"><div class="empty">جاري التحميل...</div></div>
+
+<h2 class="sec">صفحات المواد</h2>
+<div class="grid"><a href="infrastructure.html" class="card"><h3>البنية التحتية</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="systems_analysis.html" class="card"><h3>تحليل وتصميم النظم</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="computer_programs.html" class="card"><h3>تصميم برامج الحاسب الآلي</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="reports_application.html" class="card"><h3>تطبيقات الحاسب في إعداد التقارير</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="strategic_management.html" class="card"><h3>الإدارة الاستراتيجية</h3><p>تفاصيل ومحاضرات المادة</p></a><a href="students.html" class="card" style="background:#28a745"><h3>قاعدة بيانات الطلاب</h3><p>عرض قائمة الطلاب</p></a></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ====== بيانات قاعدة البيانات (Supabase) — السطرين دول بس اللي بيتغيروا ====== */
+const SUPABASE_URL = "https://alfctekfdpnxjleijmtq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_AzN2J8IH9ImMatUzFAj1MA_YZ6GkGl9";
+/* ============================================================================ */
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const code = (sessionStorage.getItem('portal_code') || '').trim();
+const name = sessionStorage.getItem('portal_name') || '';
+
+document.getElementById('who').textContent = code;
+document.getElementById('hello').textContent = name ? 'أهلاً ' + name : '';
+
+function $(id) { return document.getElementById(id); }
+
+function empty(box, msg) {
+    box.innerHTML = '';
+    if (!msg) return;
+    const d = document.createElement('div');
+    d.className = 'empty';
+    d.textContent = msg;
+    box.appendChild(d);
+}
+
+function item(title, lines) {
+    const box = document.createElement('div');
+    box.className = 'item';
+    const h = document.createElement('h3');
+    h.textContent = title;
+    box.appendChild(h);
+    (lines || []).forEach(function (line) {
+        const d = document.createElement('div');
+        if (line && line.href) {
+            d.className = 'meta';
+            const a = document.createElement('a');
+            a.href = line.href;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = line.text;
+            d.appendChild(a);
+        } else {
+            d.className = line && line.cls ? line.cls : 'meta';
+            d.textContent = line && line.text !== undefined ? line.text : line;
+        }
+        box.appendChild(d);
+    });
+    return box;
+}
+
+async function loadDashboard() {
+    const coursesBox = $('courses');
+    const lecBox = $('lectures');
+
+    if (!code) {
+        empty(coursesBox, 'مش عارف كود الطالب. اعمل تسجيل خروج وادخل تاني.');
+        empty(lecBox, '');
+        return;
+    }
+
+    const regRes = await sb.from('التسجيل').select('*').eq('كود الطالب', code);
+    if (regRes.error) {
+        empty(coursesBox, 'مش قادر أقرأ المواد من قاعدة البيانات دلوقتي. حدّث الصفحة وحاول تاني.');
+        empty(lecBox, '');
+        return;
+    }
+
+    const regs = regRes.data || [];
+    if (!regs.length) {
+        empty(coursesBox, 'مفيش مواد مسجلة بكودك لحد دلوقتي.');
+        empty(lecBox, 'مفيش محاضرات.');
+        return;
+    }
+
+    const codes = [];
+    regs.forEach(function (r) {
+        const c = String(r['كود المادة'] || '').trim();
+        if (c && codes.indexOf(c) < 0) codes.push(c);
+    });
+
+    let courses = [];
+    if (codes.length) {
+        const cr = await sb.from('المواد').select('*').in('كود المادة', codes);
+        if (!cr.error) courses = cr.data || [];
+    }
+    const byCode = {};
+    courses.forEach(function (c) { byCode[String(c['كود المادة'] || '').trim()] = c; });
+
+    coursesBox.innerHTML = '';
+    regs.forEach(function (r) {
+        const cc = String(r['كود المادة'] || '').trim();
+        const course = byCode[cc];
+        const title = (course && course['اسم المادة']) ? course['اسم المادة'] : cc;
+        const desc = (course && course['وصف المادة']) ? course['وصف المادة'] : 'كود المادة: ' + cc;
+        const grade = (r['الدرجة'] === null || r['الدرجة'] === undefined) ? '-' : r['الدرجة'];
+        coursesBox.appendChild(item(title, [
+            { text: desc, cls: 'item-desc' },
+            { text: 'الدرجة: ' + grade + ' — الحالة: ' + (r['الحالة'] || '-') }
+        ]));
+    });
+
+    let lectures = [];
+    if (codes.length) {
+        const lr = await sb.from('المحاضرات').select('*').in('كود المادة', codes);
+        if (lr.error) {
+            empty(lecBox, 'مش قادر أقرأ المحاضرات من قاعدة البيانات دلوقتي.');
+            return;
+        }
+        lectures = lr.data || [];
+    }
+    if (!lectures.length) {
+        empty(lecBox, 'مفيش محاضرات مسجلة للمواد دي لحد دلوقتي.');
+        return;
+    }
+
+    lectures.sort(function (a, b) {
+        return Number(a['رقم المحاضرة'] || 0) - Number(b['رقم المحاضرة'] || 0);
+    });
+
+    lecBox.innerHTML = '';
+    lectures.forEach(function (l) {
+        const cc = String(l['كود المادة'] || '').trim();
+        const course = byCode[cc];
+        const cname = (course && course['اسم المادة']) ? course['اسم المادة'] : cc;
+        const title = l['عنوان المحاضرة'] || ('محاضرة رقم ' + (l['رقم المحاضرة'] || ''));
+        const lines = [{ text: 'المادة: ' + cname + ' — النوع: ' + (l['نوع المحتوى'] || '-') }];
+        const content = l['المحتوى'] ? String(l['المحتوى']).trim() : '';
+        if (content) {
+            if (/^https?:\/\//i.test(content)) {
+                lines.push({ href: content, text: 'فتح المحتوى' });
+            } else {
+                lines.push({ text: 'المحتوى: ' + content });
+            }
+        }
+        lecBox.appendChild(item(title, lines));
+    });
+}
+
+loadDashboard().catch(function () {
+    empty($('courses'), 'مش قادر أقرأ البيانات من قاعدة البيانات دلوقتي. حدّث الصفحة وحاول تاني.');
+    empty($('lectures'), '');
+});
+</script>
 </body>
 </html>
